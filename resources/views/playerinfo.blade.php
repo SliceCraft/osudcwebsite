@@ -72,6 +72,9 @@
         <table id="daily-challenges-table" class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
             <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
             <tr>
+                <th scope="col" class="px-6 py-3">
+                    #
+                </th>
                 <x-sortable-th column="daily_challenge" initialDir="desc" label="Daily challenge" />
                 <x-sortable-th column="score" initialDir="desc" label="Score" />
                 <x-sortable-th column="accuracy" initialDir="desc" label="Accuracy" />
@@ -94,9 +97,12 @@
                     data-placement="{{ $entry->placement }}"
                     data-pp="{{ is_null($entry->pp) ? '' : $entry->pp }}"
                     data-has-pp="{{ $hasPp ? '1' : '0' }}">
-                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                        {{number_format($entry->daily_challenge)}}
+                    <th scope="row" data-row-index class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                        {{ $loop->iteration }}
                     </th>
+                    <td class="px-6 py-4">
+                        {{number_format($entry->daily_challenge)}}
+                    </td>
                     <td class="px-6 py-4">
                         {{number_format($entry->score)}}
                     </td>
@@ -129,7 +135,7 @@
                 </tr>
             @endforeach
             <tr id="no-pp-empty-row" class="{{ $dailychallenges->isNotEmpty() ? 'hidden ' : '' }}bg-white dark:bg-gray-800">
-                <td colspan="6" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                <td colspan="7" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
                     No daily challenges with PP data found.
                 </td>
             </tr>
@@ -192,6 +198,7 @@
                     row.classList.toggle('hidden', shouldHide);
                     if (!shouldHide) {
                         visibleCount++;
+                        row.querySelector('[data-row-index]').textContent = visibleCount;
                     }
                     fragment.appendChild(row);
                 });
