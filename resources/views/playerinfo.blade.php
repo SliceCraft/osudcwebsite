@@ -1,16 +1,16 @@
 <x-mainlayout>
     <div
-        class="relative overflow-x-auto shadow-md rounded-lg fixed flex flex-col justify-between lg:max-w-7xl -translate-x-1/2 w-[calc(100%-2rem)] left-1/2 top-28 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700 mb-5">
+        class="mx-auto mt-8 overflow-x-auto shadow-md rounded-lg flex flex-col justify-between lg:max-w-7xl w-[calc(100%-2rem)] bg-white border border-gray-200 dark:bg-gray-800 dark:border-gray-700 mb-5">
         <div class="flex justify-end px-4 pt-4">
         </div>
         <div class="flex flex-col items-center pb-10">
-            <img class="w-24 h-24 mb-3 rounded-full shadow-lg" src="https://a.ppy.sh/{{$player->user_id}}" />
-            <h5 class="mb-1 text-xl font-medium text-gray-900 dark:text-white"><a href="https://osu.ppy.sh/users/{{$player->user_id}}" target="_blank">{{$player->username}}</a></h5>
+            <img class="w-24 h-24 mb-3 rounded-full shadow-lg" src="https://a.ppy.sh/{{$player->user_id}}" alt="{{$player->username}}'s avatar" />
+            <h5 class="mb-1 text-xl font-medium text-gray-900 dark:text-white"><a href="https://osu.ppy.sh/users/{{$player->user_id}}" target="_blank" rel="noopener noreferrer">{{$player->username}}</a></h5>
         </div>
     </div>
 
     <div
-        class="relative overflow-x-auto shadow-md rounded-lg fixed flex flex-col justify-between lg:max-w-7xl -translate-x-1/2 w-[calc(100%-2rem)] left-1/2 top-28 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700 mb-5">
+        class="mx-auto overflow-x-auto shadow-md rounded-lg flex flex-col justify-between lg:max-w-7xl w-[calc(100%-2rem)] bg-white border border-gray-200 dark:bg-gray-800 dark:border-gray-700 mb-5">
         <dl
             class="grid max-w-screen-xl grid-cols-2 gap-8 p-4 mx-auto text-gray-900 sm:grid-cols-3 xl:grid-cols-6 dark:text-white sm:p-8">
             <div class="flex flex-col items-center justify-center">
@@ -58,36 +58,51 @@
 
 
     <div
-        class="relative overflow-x-auto shadow-md rounded-lg fixed flex flex-col justify-between lg:max-w-7xl -translate-x-1/2 w-[calc(100%-2rem)] left-1/2 top-28">
-        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+        class="mx-auto mb-8 overflow-x-auto shadow-md rounded-lg bg-white dark:bg-gray-800 flex flex-col justify-between lg:max-w-7xl w-[calc(100%-2rem)]">
+        <div class="px-6 py-3 flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 dark:border-gray-700">
+            <span class="text-sm font-medium text-gray-900 dark:text-white">Daily challenges</span>
+            <button id="hide-no-pp-toggle" type="button" role="switch" aria-checked="false"
+                    class="inline-flex items-center gap-3 text-sm font-medium text-gray-900 dark:text-gray-300 cursor-pointer select-none">
+                <span data-toggle-track class="relative inline-flex items-center w-11 h-6 rounded-full transition-colors bg-gray-200 dark:bg-gray-700">
+                    <span data-toggle-thumb class="inline-block w-5 h-5 bg-white rounded-full shadow-xs transform transition-transform translate-x-0.5"></span>
+                </span>
+                <span>Hide rows without PP</span>
+            </button>
+        </div>
+        <table id="daily-challenges-table" class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
             <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
             <tr>
                 <th scope="col" class="px-6 py-3">
-                    Daily challenge
+                    #
                 </th>
-                <th scope="col" class="px-6 py-3">
-                    Score
-                </th>
-                <th scope="col" class="px-6 py-3">
-                    Accuracy
-                </th>
-                <th scope="col" class="px-6 py-3">
-                    Attempts
-                </th>
-                <th scope="col" class="px-6 py-3">
-                    Final placement
-                </th>
-                <th scope="col" class="px-6 py-3">
-                    pp
-                </th>
+                <x-sortable-th column="daily_challenge" initialDir="desc" label="Daily challenge" />
+                <x-sortable-th column="score" initialDir="desc" label="Score" />
+                <x-sortable-th column="accuracy" initialDir="desc" label="Accuracy" />
+                <x-sortable-th column="attempts" initialDir="desc" label="Attempts" />
+                <x-sortable-th column="placement" initialDir="asc" label="Final placement" />
+                <x-sortable-th column="pp" initialDir="desc" label="pp" />
             </tr>
             </thead>
             <tbody>
             @foreach($dailychallenges as $entry)
-                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200">
-                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                        {{number_format($entry->daily_challenge)}}
+                @php
+                    $hasPp = !is_null($entry->pp) && $entry->pp != -1;
+                @endphp
+                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200"
+                    data-row
+                    data-daily_challenge="{{ $entry->daily_challenge }}"
+                    data-score="{{ $entry->score }}"
+                    data-accuracy="{{ $entry->accuracy }}"
+                    data-attempts="{{ $entry->attempts }}"
+                    data-placement="{{ $entry->placement }}"
+                    data-pp="{{ is_null($entry->pp) ? '' : $entry->pp }}"
+                    data-has-pp="{{ $hasPp ? '1' : '0' }}">
+                    <th scope="row" data-row-index class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                        {{ $loop->iteration }}
                     </th>
+                    <td class="px-6 py-4">
+                        {{number_format($entry->daily_challenge)}}
+                    </td>
                     <td class="px-6 py-4">
                         {{number_format($entry->score)}}
                     </td>
@@ -108,7 +123,7 @@
                     <td class="px-6 py-4" title="PP is not awarded for this score">
                         -
                     </td>
-                    @elseif ($entry->dailyChallenge->ruleset_id == 0)
+                    @elseif ($entry->dailyChallenge?->ruleset_id == 0)
                     <td class="px-6 py-4">
                         {{number_format($entry->pp)}}
                     </td>
@@ -119,7 +134,122 @@
                     @endif
                 </tr>
             @endforeach
+            <tr id="no-pp-empty-row" class="{{ $dailychallenges->isNotEmpty() ? 'hidden ' : '' }}bg-white dark:bg-gray-800">
+                <td colspan="7" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                    No daily challenges with PP data found.
+                </td>
+            </tr>
             </tbody>
         </table>
     </div>
+
+    <script>
+        (function () {
+            const table = document.getElementById('daily-challenges-table');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr[data-row]'));
+            const emptyRow = document.getElementById('no-pp-empty-row');
+            const toggleBtn = document.getElementById('hide-no-pp-toggle');
+            const toggleTrack = toggleBtn.querySelector('[data-toggle-track]');
+            const toggleThumb = toggleBtn.querySelector('[data-toggle-thumb]');
+            const sortBtns = Array.from(table.querySelectorAll('[data-sort-column]'));
+
+            const state = {
+                sort: null,
+                dir: null,
+                hideNoPp: false,
+            };
+
+            function getNumericValue(row, column) {
+                const raw = row.dataset[column];
+                if (column === 'pp') {
+                    if (raw === '' || raw === '-1') {
+                        return null;
+                    }
+                    return Number(raw);
+                }
+                return Number(raw);
+            }
+
+            function renderTable() {
+                const activeSort = state.sort || 'daily_challenge';
+                const activeDir = state.sort ? state.dir : 'asc';
+
+                const sorted = rows.slice().sort(function (a, b) {
+                    const aVal = getNumericValue(a, activeSort);
+                    const bVal = getNumericValue(b, activeSort);
+
+                    if (aVal === null && bVal === null) {
+                        return Number(a.dataset.daily_challenge) - Number(b.dataset.daily_challenge);
+                    }
+                    if (aVal === null) return 1;
+                    if (bVal === null) return -1;
+
+                    if (aVal === bVal) {
+                        return Number(a.dataset.daily_challenge) - Number(b.dataset.daily_challenge);
+                    }
+                    return activeDir === 'asc' ? aVal - bVal : bVal - aVal;
+                });
+
+                let visibleCount = 0;
+                const fragment = document.createDocumentFragment();
+                sorted.forEach(function (row) {
+                    const shouldHide = state.hideNoPp && row.dataset.hasPp !== '1';
+                    row.classList.toggle('hidden', shouldHide);
+                    if (!shouldHide) {
+                        visibleCount++;
+                        row.querySelector('[data-row-index]').textContent = visibleCount;
+                    }
+                    fragment.appendChild(row);
+                });
+
+                emptyRow.classList.toggle('hidden', visibleCount > 0);
+                fragment.appendChild(emptyRow);
+                tbody.appendChild(fragment);
+
+                sortBtns.forEach(function (btn) {
+                    const col = btn.dataset.sortColumn;
+                    const icon = btn.querySelector('[data-sort-icon]');
+                    const isActive = state.sort === col;
+
+                    icon.classList.toggle('opacity-40', !isActive);
+                    icon.classList.toggle('rotate-180', isActive && state.dir === 'asc');
+                    icon.innerHTML = isActive
+                        ? '<path d="M12 16.5l-6-6h12l-6 6z"/>'
+                        : '<path d="M12 5l4 4H8l4-4zm0 14l-4-4h8l-4 4z"/>';
+                });
+
+                toggleBtn.setAttribute('aria-checked', state.hideNoPp ? 'true' : 'false');
+                toggleTrack.classList.toggle('bg-blue-600', state.hideNoPp);
+                toggleTrack.classList.toggle('bg-gray-200', !state.hideNoPp);
+                toggleTrack.classList.toggle('dark:bg-gray-700', !state.hideNoPp);
+                toggleThumb.classList.toggle('translate-x-5', state.hideNoPp);
+                toggleThumb.classList.toggle('translate-x-0.5', !state.hideNoPp);
+            }
+
+            sortBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const col = btn.dataset.sortColumn;
+                    const initialDir = btn.dataset.initialDir || 'desc';
+
+                    if (state.sort !== col) {
+                        state.sort = col;
+                        state.dir = initialDir;
+                    } else if (state.dir === initialDir) {
+                        state.dir = initialDir === 'desc' ? 'asc' : 'desc';
+                    } else {
+                        state.sort = null;
+                        state.dir = null;
+                    }
+
+                    renderTable();
+                });
+            });
+
+            toggleBtn.addEventListener('click', function () {
+                state.hideNoPp = !state.hideNoPp;
+                renderTable();
+            });
+        })();
+    </script>
 </x-mainlayout>

@@ -36,19 +36,11 @@ class PlayerController extends Controller
 
         $data = [];
         $data['player'] = $player;
-        if ($request->has('ppsort')) {
-            $data['dailychallenges'] = Score::query()
-                ->where('user_id', '=', $player->user_id)
-                ->orderByDesc('pp')
-                ->with('dailyChallenge')
-                ->get();
-        } else {
-            $data['dailychallenges'] = Score::query()
-                ->where('user_id', '=', $player->user_id)
-                ->orderBy('daily_challenge', 'ASC')
-                ->with('dailyChallenge')
-                ->get();
-        }
+        $data['dailychallenges'] = Score::query()
+            ->where('user_id', '=', $player->user_id)
+            ->orderBy('daily_challenge', 'ASC')
+            ->with('dailyChallenge')
+            ->get();
 
         return view('playerinfo', $data);
     }
