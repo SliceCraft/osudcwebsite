@@ -1,32 +1,3 @@
-@php
-    $sortUrl = function (string $column, string $initialDir = 'desc') use ($player, $sort, $dir, $hideNoPp): string {
-        $params = ['username' => $player->user_id];
-        if ($hideNoPp) {
-            $params['hide_no_pp'] = 1;
-        }
-
-        if ($sort !== $column) {
-            $params['sort'] = $column;
-            $params['dir'] = $initialDir;
-        } elseif ($dir === $initialDir) {
-            $params['sort'] = $column;
-            $params['dir'] = $initialDir === 'desc' ? 'asc' : 'desc';
-        }
-
-        return route('userinfo', $params);
-    };
-
-    $toggleNoPpParams = ['username' => $player->user_id];
-    if ($sort) {
-        $toggleNoPpParams['sort'] = $sort;
-        $toggleNoPpParams['dir'] = $dir;
-    }
-    if (!$hideNoPp) {
-        $toggleNoPpParams['hide_no_pp'] = 1;
-    }
-    $toggleNoPpUrl = route('userinfo', $toggleNoPpParams);
-@endphp
-
 <x-mainlayout>
     <div
         class="mx-auto mt-8 overflow-x-auto shadow-md rounded-lg flex flex-col justify-between lg:max-w-7xl w-[calc(100%-2rem)] bg-white border border-gray-200 dark:bg-gray-800 dark:border-gray-700 mb-5">
@@ -90,36 +61,31 @@
         class="mx-auto mb-8 overflow-x-auto shadow-md rounded-lg bg-white dark:bg-gray-800 flex flex-col justify-between lg:max-w-7xl w-[calc(100%-2rem)]">
         <div class="px-6 py-3 flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 dark:border-gray-700">
             <span class="text-sm font-medium text-gray-900 dark:text-white">Daily challenges</span>
-            <a id="hide-no-pp-toggle" href="{{ $toggleNoPpUrl }}"
-               class="inline-flex items-center gap-3 text-sm font-medium text-gray-900 dark:text-gray-300 cursor-pointer select-none">
-                <span data-toggle-track class="relative inline-flex items-center w-11 h-6 rounded-full transition-colors {{ $hideNoPp ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700' }}">
-                    <span data-toggle-thumb class="inline-block w-5 h-5 bg-white rounded-full shadow-xs transform transition-transform {{ $hideNoPp ? 'translate-x-5' : 'translate-x-0.5' }}"></span>
+            <button id="hide-no-pp-toggle" type="button" role="switch" aria-checked="false"
+                    class="inline-flex items-center gap-3 text-sm font-medium text-gray-900 dark:text-gray-300 cursor-pointer select-none">
+                <span data-toggle-track class="relative inline-flex items-center w-11 h-6 rounded-full transition-colors bg-gray-200 dark:bg-gray-700">
+                    <span data-toggle-thumb class="inline-block w-5 h-5 bg-white rounded-full shadow-xs transform transition-transform translate-x-0.5"></span>
                 </span>
                 <span>Hide rows without PP</span>
-            </a>
+            </button>
         </div>
         <table id="daily-challenges-table" class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
             <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
             <tr>
-                <x-sortable-th column="daily_challenge" initialDir="desc" label="Daily challenge" :href="$sortUrl('daily_challenge', 'desc')" :active="$sort === 'daily_challenge'" :direction="$dir ?? 'desc'" />
-                <x-sortable-th column="score" initialDir="desc" label="Score" :href="$sortUrl('score', 'desc')" :active="$sort === 'score'" :direction="$dir ?? 'desc'" />
-                <x-sortable-th column="accuracy" initialDir="desc" label="Accuracy" :href="$sortUrl('accuracy', 'desc')" :active="$sort === 'accuracy'" :direction="$dir ?? 'desc'" />
-                <x-sortable-th column="attempts" initialDir="desc" label="Attempts" :href="$sortUrl('attempts', 'desc')" :active="$sort === 'attempts'" :direction="$dir ?? 'desc'" />
-                <x-sortable-th column="placement" initialDir="asc" label="Final placement" :href="$sortUrl('placement', 'asc')" :active="$sort === 'placement'" :direction="$dir ?? 'asc'" />
-                <x-sortable-th column="pp" initialDir="desc" label="pp" :href="$sortUrl('pp', 'desc')" :active="$sort === 'pp'" :direction="$dir ?? 'desc'" />
+                <x-sortable-th column="daily_challenge" initialDir="desc" label="Daily challenge" />
+                <x-sortable-th column="score" initialDir="desc" label="Score" />
+                <x-sortable-th column="accuracy" initialDir="desc" label="Accuracy" />
+                <x-sortable-th column="attempts" initialDir="desc" label="Attempts" />
+                <x-sortable-th column="placement" initialDir="asc" label="Final placement" />
+                <x-sortable-th column="pp" initialDir="desc" label="pp" />
             </tr>
             </thead>
             <tbody>
-            @php $visibleCount = 0; @endphp
             @foreach($dailychallenges as $entry)
                 @php
                     $hasPp = !is_null($entry->pp) && $entry->pp != -1;
-                    $isHiddenRow = $hideNoPp && !$hasPp;
-                    if (!$isHiddenRow) {
-                        $visibleCount++;
-                    }
                 @endphp
-                <tr class="{{ $isHiddenRow ? 'hidden ' : '' }}bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200"
+                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200"
                     data-row
                     data-daily_challenge="{{ $entry->daily_challenge }}"
                     data-score="{{ $entry->score }}"
@@ -162,7 +128,7 @@
                     @endif
                 </tr>
             @endforeach
-            <tr id="no-pp-empty-row" class="{{ $visibleCount > 0 ? 'hidden ' : '' }}bg-white dark:bg-gray-800">
+            <tr id="no-pp-empty-row" class="{{ $dailychallenges->isNotEmpty() ? 'hidden ' : '' }}bg-white dark:bg-gray-800">
                 <td colspan="6" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
                     No daily challenges with PP data found.
                 </td>
@@ -177,15 +143,15 @@
             const tbody = table.querySelector('tbody');
             const rows = Array.from(tbody.querySelectorAll('tr[data-row]'));
             const emptyRow = document.getElementById('no-pp-empty-row');
-            const toggleLink = document.getElementById('hide-no-pp-toggle');
-            const toggleTrack = toggleLink.querySelector('[data-toggle-track]');
-            const toggleThumb = toggleLink.querySelector('[data-toggle-thumb]');
-            const sortLinks = Array.from(table.querySelectorAll('a[data-sort-column]'));
+            const toggleBtn = document.getElementById('hide-no-pp-toggle');
+            const toggleTrack = toggleBtn.querySelector('[data-toggle-track]');
+            const toggleThumb = toggleBtn.querySelector('[data-toggle-thumb]');
+            const sortBtns = Array.from(table.querySelectorAll('[data-sort-column]'));
 
             const state = {
-                sort: @json($sort),
-                dir: @json($dir),
-                hideNoPp: @json($hideNoPp),
+                sort: null,
+                dir: null,
+                hideNoPp: false,
             };
 
             function getNumericValue(row, column) {
@@ -234,9 +200,9 @@
                 fragment.appendChild(emptyRow);
                 tbody.appendChild(fragment);
 
-                sortLinks.forEach(function (link) {
-                    const col = link.dataset.sortColumn;
-                    const icon = link.querySelector('[data-sort-icon]');
+                sortBtns.forEach(function (btn) {
+                    const col = btn.dataset.sortColumn;
+                    const icon = btn.querySelector('[data-sort-icon]');
                     const isActive = state.sort === col;
 
                     icon.classList.toggle('opacity-40', !isActive);
@@ -246,34 +212,18 @@
                         : '<path d="M12 5l4 4H8l4-4zm0 14l-4-4h8l-4 4z"/>';
                 });
 
+                toggleBtn.setAttribute('aria-checked', state.hideNoPp ? 'true' : 'false');
                 toggleTrack.classList.toggle('bg-blue-600', state.hideNoPp);
                 toggleTrack.classList.toggle('bg-gray-200', !state.hideNoPp);
                 toggleTrack.classList.toggle('dark:bg-gray-700', !state.hideNoPp);
                 toggleThumb.classList.toggle('translate-x-5', state.hideNoPp);
                 toggleThumb.classList.toggle('translate-x-0.5', !state.hideNoPp);
-
-                const url = new URL(window.location.href);
-                url.searchParams.delete('ppsort');
-                if (state.sort) {
-                    url.searchParams.set('sort', state.sort);
-                    url.searchParams.set('dir', state.dir);
-                } else {
-                    url.searchParams.delete('sort');
-                    url.searchParams.delete('dir');
-                }
-                if (state.hideNoPp) {
-                    url.searchParams.set('hide_no_pp', '1');
-                } else {
-                    url.searchParams.delete('hide_no_pp');
-                }
-                window.history.replaceState({}, '', url.toString());
             }
 
-            sortLinks.forEach(function (link) {
-                link.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    const col = link.dataset.sortColumn;
-                    const initialDir = link.dataset.initialDir || 'desc';
+            sortBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const col = btn.dataset.sortColumn;
+                    const initialDir = btn.dataset.initialDir || 'desc';
 
                     if (state.sort !== col) {
                         state.sort = col;
@@ -289,8 +239,7 @@
                 });
             });
 
-            toggleLink.addEventListener('click', function (e) {
-                e.preventDefault();
+            toggleBtn.addEventListener('click', function () {
                 state.hideNoPp = !state.hideNoPp;
                 renderTable();
             });
